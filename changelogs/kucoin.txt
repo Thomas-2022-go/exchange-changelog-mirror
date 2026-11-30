@@ -1,3 +1,13 @@
+2026.12.03#
+Update UTA WebSocket V2 Order Book - increment@10ms (500-level depth incremental updates)
+1.
+First snapshot after subscription
+The first snapshot after subscription now returns the latest snapshot data directly, eliminating first-snapshot latency. Subsequent push data can simply be applied as incremental updates on top of the snapshot.
+2.
+Incremental update optimization
+Incremental update messages will no longer include ineffective changes within the 500 levels: if a level changes within a 10 ms window and then reverts to the value from the last snapshot, that change will no longer be pushed.
+Example:
+Within a 10 ms window, a new order creates a new price level within the 500 levels, but the order is subsequently canceled or fully filled, returning the level to the same state as the snapshot from 10ms earlier. This is treated as an ineffective change, and no message will be pushed for it (previously, a message with size=0 would have been pushed for that level).
 2026.11.20#
 [Modify] UTA REST Get Symbol
 The response field st of the API now supports a new type:
