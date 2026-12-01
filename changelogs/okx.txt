@@ -87,6 +87,29 @@ POST /api/v5/copytrade/create-sgl-link body { "orderId": "3556007031710728192", 
 返回参数
 | 参数名 | 类型 | 描述
 | shortLink | String | 通用分享短链。接收方在 OKX App 中打开该链接后，下单面板将自动填入对应的订单参数。
+2026-12-01
+获取风险保证金余额：返回近30天记录并新增 rebalance 类型
+- GET / 获取风险保证金余额 改为返回最近30天的记录。不传 type 时，返回该期间全部 liquidation_balance_deposit、bankruptcy_loss 和 rebalance 记录。
+- 删除已弃用的 platform_revenue、adl 类型，以及已弃用的返回参数 maxBal、maxBalTs、decRate、adlType。
+请求参数
+| 参数名 | 类型 | 是否必须 | 描述
+| type | String | 否 | 风险保证金类型
+liquidation_balance_deposit：强平注入
+bankruptcy_loss：穿仓亏损
+rebalance：资金调整
+默认返回全部类型
+返回参数
+| 参数名 | 类型 | 描述
+| details | Array of objects | 风险保证金详情
+| > amt | String | 风险保证金更新数量
+type为rebalance时，为当日划转净额，保留正负号
+| > type | String | 风险保证金类型
+liquidation_balance_deposit：强平注入
+bankruptcy_loss：穿仓亏损
+rebalance：资金调整，风险保证金与平台其他账户之间的资金划转
+Liquidity Booster 预算查询
+- 新增以下接口，用于查询母账户已报名的各个 Liquidity Booster 子计划的本月预算总额及剩余预算：
+  - GET / 获取 Liquidity Booster 预算
 2026-11-26
 GLP-C 做市商 API（Beta）
 在做市商申请板块的 /api/v5/users/glp-c/ 下新增六个 REST 接口。GLP-C（Global Liquidity Program - C）白名单账户可查询及注册产品，并查询分钟和小时报价考核结果。
@@ -97,6 +120,10 @@ GLP-C 做市商 API（Beta）
 - GET / 获取 GLP-C 分钟考核
 - GET / 获取 GLP-C 产品小时考核
 - GET / 获取 GLP-C 小时考核汇总
+2026-11-24
+自动赚币信息查询
+- 新增以下接口，用于查询支持自动赚币的币种，以及各币种当前的自动赚币年化收益率和额度：
+  - GET / 获取自动赚币信息
 2026-11-19
 国际转账规则充值接口
 - 新增以下接口文档：
