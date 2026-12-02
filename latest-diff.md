@@ -1,7 +1,7 @@
-<!-- has_changes=true date=2026-12-02 -->
+<!-- has_changes=false date=2026-12-03 -->
 # Exchange API Changelog Diff
 
-Generated: 2026-12-02 (Asia/Shanghai)
+Generated: 2026-12-03 (Asia/Shanghai)
 
 ## Summary
 
@@ -9,11 +9,11 @@ Generated: 2026-12-02 (Asia/Shanghai)
 
 - [OK] Binance Derivatives (USDS-M / Coin-M / Options) (`binance-derivatives`): no change (1 bytes)
 
-- [CHANGED] **OKX V5** (`okx`): 41 diff lines
+- [OK] OKX V5 (`okx`): no change (222015 bytes)
 
 - [OK] Bitget (Spot + Futures) (`bitget`): no change (3488 bytes)
 
-- [CHANGED] **Bybit V5** (`bybit`): 78 diff lines
+- [OK] Bybit V5 (`bybit`): no change (100412 bytes)
 
 - [OK] KuCoin (Spot + Futures) (`kucoin`): no change (46888 bytes)
 
@@ -25,137 +25,4 @@ Generated: 2026-12-02 (Asia/Shanghai)
 
 ## Changes
 
-### OKX V5 (`okx`)
-- Source: https://www.okx.com/docs-v5/log_zh/
-- Raw: https://www.okx.com/docs-v5/log_zh/
-
-```diff
-diff --git a/changelogs/okx.txt b/changelogs/okx.txt
-index 48f09ac..6410e25 100644
---- a/changelogs/okx.txt
-+++ b/changelogs/okx.txt
-@@ -88,4 +88,27 @@ POST /api/v5/copytrade/create-sgl-link body { "orderId": "3556007031710728192",
- | 参数名 | 类型 | 描述
- | shortLink | String | 通用分享短链。接收方在 OKX App 中打开该链接后，下单面板将自动填入对应的订单参数。
-+2026-12-01
-+获取风险保证金余额：返回近30天记录并新增 rebalance 类型
-+- GET / 获取风险保证金余额 改为返回最近30天的记录。不传 type 时，返回该期间全部 liquidation_balance_deposit、bankruptcy_loss 和 rebalance 记录。
-+- 删除已弃用的 platform_revenue、adl 类型，以及已弃用的返回参数 maxBal、maxBalTs、decRate、adlType。
-+请求参数
-+| 参数名 | 类型 | 是否必须 | 描述
-+| type | String | 否 | 风险保证金类型
-+liquidation_balance_deposit：强平注入
-+bankruptcy_loss：穿仓亏损
-+rebalance：资金调整
-+默认返回全部类型
-+返回参数
-+| 参数名 | 类型 | 描述
-+| details | Array of objects | 风险保证金详情
-+| > amt | String | 风险保证金更新数量
-+type为rebalance时，为当日划转净额，保留正负号
-+| > type | String | 风险保证金类型
-+liquidation_balance_deposit：强平注入
-+bankruptcy_loss：穿仓亏损
-+rebalance：资金调整，风险保证金与平台其他账户之间的资金划转
-+Liquidity Booster 预算查询
-+- 新增以下接口，用于查询母账户已报名的各个 Liquidity Booster 子计划的本月预算总额及剩余预算：
-+  - GET / 获取 Liquidity Booster 预算
- 2026-11-26
- GLP-C 做市商 API（Beta）
-@@ -98,4 +121,8 @@ GLP-C 做市商 API（Beta）
- - GET / 获取 GLP-C 产品小时考核
- - GET / 获取 GLP-C 小时考核汇总
-+2026-11-24
-+自动赚币信息查询
-+- 新增以下接口，用于查询支持自动赚币的币种，以及各币种当前的自动赚币年化收益率和额度：
-+  - GET / 获取自动赚币信息
- 2026-11-19
- 国际转账规则充值接口
-
-```
-
-### Bybit V5 (`bybit`)
-- Source: https://bybit-exchange.github.io/docs/changelog/v5
-- Raw: https://bybit-exchange.github.io/docs/changelog/v5
-
-```diff
-diff --git a/changelogs/bybit.txt b/changelogs/bybit.txt
-index dfcd34d..c5a542a 100644
---- a/changelogs/bybit.txt
-+++ b/changelogs/bybit.txt
-@@ -1,2 +1,4 @@
-+2026-12-01​
-+- Suspension of Spread Trading API
- 2026-11-26​
- Websocket API​
-@@ -614,6 +616,4 @@ REST API​
-   - Add new request parameters valuationCurrency and accountType
-   - Add new response field extMap (with priceUpper, priceLower, equityUnit) under coinDetail when accountType=Alpha
--- Get Spread Max Qty [NEW]
--  - Add a new endpoint to query the available balance for placing a spread order based on symbol ID, side, and order price
- - Get Option Asset Info [NEW]
-   - Add a new endpoint to query option asset P&L information per coin, including delta, realised/unrealised P&L, and margin data
-@@ -984,6 +984,4 @@ WebSocket API​
- - Order [UPDATE]
-   - Add a new response field cumFeeDetail to return trading fee details instead of cumExecFee and feeCurrency
--- Order [UPDATE]
--  - Add a new response field cumFeeDetail to return trading fee details instead of cumExecFee and feeCurrency
- 2025-09-16​
- REST API​
-@@ -1043,6 +1041,4 @@ REST API​
- - Get Recent Public Trades [UPDATE]
-   - Add a new response field seq
--- Get Recent Public Trades [UPDATE]
--  - Add a new response field seq for spread trading
- 2025-08-06​
- REST API​
-@@ -1056,7 +1052,4 @@ Websocket API​
-   - Add seq
-   - Futures and Spot public trade message will be split into multiple messages when it exceeds 1024 trades
--- Trade [UPDATE]
--  - Add seq in spread trading
--  - Futures and Spot public trade message will be split into multiple messages when it exceeds 1024 trades
- 2025-07-31​
- REST API​
-@@ -1127,13 +1120,6 @@ Websocket API​
- 2025-06-26​
- REST API​
--- Get Spread Trade History [UPDATE]
--  - Add execFeeV2 for Spot leg trading fee
--  - Add feeCurrency for all legs trading fee currency
- - Get Trade History [UPDATED]
-   - Add execFeeV2 for FutureSpread Spot leg trading fee only
--Websocket API​
--- Spread Execution [UPDATE]
--  - Add execFeeV2 for Spot leg trading fee
--  - Add feeCurrency for all legs trading fee currency
- 2025-06-24​
- REST API​
-@@ -1189,9 +1175,4 @@ REST API​
- - Insurance Pool [NEW]
-   - A new WebSocket topic has been introduced to allow users to listen for updates to the insurance pool balance
--2025-05-06​
--REST API​
--- Spread Trading Rate limit [UPDATE]
--  - Modify the rate limit for create/amend/cancel from 100/min to 20/sec
--  - Modify the rate limit for cancel-all from 100/min to 5/sec
- 2025-04-24​
- REST API​
-@@ -1199,7 +1180,4 @@ REST API​
-   - Add new response field transSubType, used for trans log generated by move position now
-   - Modify the default time range from 7 days to 24 hours when startTime & endTime are not passed together
--- Get Spread Order History [UPDATE]
--  - Add response field cxlRejReason
--  - Remove redundent field orderPrice
- 2025-04-22​
- REST API​
-@@ -1227,7 +1205,4 @@ REST API​
- - Modify Sub API Key [UPDATE]
-   - NFT field is deprecated, always []
--2025-04-14​
--REST API​
--- Spread Trading API [NEW]
- 2025-04-11​
- REST API​
-
-```
+No changes on 2026-12-03.
