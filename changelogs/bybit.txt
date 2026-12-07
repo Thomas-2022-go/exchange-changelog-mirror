@@ -1,3 +1,12 @@
+2026-12-07​
+REST API​
+- TM-Onchain Appeal [NEW]
+  - Launch TM-Onchain compliance appeal OpenAPI for Broker master-sub accounts (Global site). REST endpoints: get appeal list / detail, commit appeal.
+- File Upload [NEW]
+  - Launch generic File Upload OpenAPI: get upload sign and report upload complete. Used by TM-Onchain appeal and other scenarios.
+Websocket API​
+- Appeal Status Push [NEW]
+  - New private topic fiat.compliance.appeal. Push appeal status changes to the Broker master account.
 2026-12-03​
 REST API​
 - Create Sub UID API Key [UPDATE]
