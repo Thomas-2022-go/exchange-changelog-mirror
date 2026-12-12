@@ -26,6 +26,8 @@ TIP
 我们提供了 WebSocket SDK 来帮助开发者进行业务复用。
 SDK 的源代码 在 gatews (opens new window) GitHub 仓库。
 # 变更历史
+2026-12-04
+- spot.order_place 的 rpi_taker_access 对 1.0 用户与 3.0 用户使用同一套规则。详见 RPI 流动性接入（Speed Bump）。
 2026-11-26
 - OMS 3.0 用户可在 spot.order_place 单笔、spot.order_cancel、spot.order_amend、spot.order_cancel_cp 的 payload.req_header 传入 X-Gate-Client-Send-Us 和 X-Gate-Timeout-Window-Us。详见 3.0 用户请求超时。
 - 请求 Header timeUnit: microsecond 可追加微秒字段，URL Query timeUnit=microsecond 同样生效。公有通道对所有连接生效，私有通道仅 OMS 3.0 生效。详见 微秒时间戳。
@@ -1687,6 +1689,7 @@ spot.order_place 批量、spot.order_cancel_ids、查单和订单列表不支持
 { "time": 1681195484, "channel": "spot.order_place", "event": "api", "payload": { "req_id": "request-id-1", "req_header": { "X-Gate-Client-Send-Us": "1700000000123456", "X-Gate-Timeout-Window-Us": "500000" }, "req_param": { "currency_pair": "BTC_USDT", "side": "buy", "amount": "0.001", "price": "50000", "type": "limit", "time_in_force": "gtc" } } }
 # RPI 流动性接入（Speed Bump）
 API 用户可在支持的普通单笔请求中传入 JSON 布尔值 rpi_taker_access: true，接受平台等待后获取本笔订单的 RPI（Retail Price Improvement）吃单资格。该参数不用于创建 RPI 挂单。
+1.0 用户与 3.0 用户都支持该字段，校验、等待和资格下发使用同一套规则。
 # 参数
 写在 spot.order_place 单笔请求的 payload.req_param 里。req_param 为数组时是批量下单，不处理该字段。
 rpi_taker_access：可选，JSON 布尔值，默认 false。
@@ -2249,4 +2252,4 @@ conn, _, err := websocket.DefaultDialer.Dial( "wss://api.gateio.ws/ws/v4/", http
 | »errs | Object | 只有在请求失败时才可用
 | »»label | String | 以字符串格式表示错误类型
 | »»message | String | 错误信息详情
-Last Updated: 11/26/2026, 4:00:54 PM
+Last Updated: 12/4/2026, 6:24:45 AM
