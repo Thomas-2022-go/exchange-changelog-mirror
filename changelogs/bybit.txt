@@ -1,3 +1,7 @@
+2026-12-15​
+REST API​
+- Get Instruments Info [UPDATE]
+  - Add response field priceFilter.tickSizeStep for category=option, including min, max, and tickSize.
 2026-12-10​
 - primary-ws host stops "/v5/public/*" connection [UPDATE]
 - Get Bybit Server Time [UPDATE]

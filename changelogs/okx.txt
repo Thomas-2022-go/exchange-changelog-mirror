@@ -21,50 +21,6 @@ REST API 不受影响。
 在上述日期之前，通过 8443 端口建立的连接在握手成功后会收到一条通知（event = notice），通知码如下。连接不会断开。
 | 错误码 | 错误消息
 | 64010 | WebSocket 8443 端口即将下线，请迁移至 443 端口。
-SBE 交易及私有数据
-最近更新：2026 年 12 月 3 日
-欧易已于 2026 年 11 月 13 日在模拟交易环境上线简单二进制编码（Simple Binary Encoding，SBE）交易服务，以及私有订单与成交数据服务。下方新版 XML 模板已于 2026 年 12 月 3 日上线模拟交易环境，相关服务将于 2026 年 12 月 16 日上线生产环境。
-现有 REST API 和 JSON WebSocket API 不受影响。
-新增 SBE 服务
-新版 XML 模板：已于 2026 年 12 月 3 日在模拟交易环境生效，将于 2026 年 12 月 16 日在生产环境生效。
-| 服务 | WebSocket 地址 | 新版 XML 模板
-| 交易 | 生产环境: wss://ws.okx.com/ws/v5/trade-sbe
-模拟交易环境: wss://wspap.okx.com/ws/v5/trade-sbe | okx_sbe_trade_order_entry_standard_3_0.xml
-| 私有数据 | 生产环境: wss://ws.okx.com/ws/v5/private-sbe
-模拟交易环境: wss://wspap.okx.com/ws/v5/private-sbe | okx_sbe_trade_private_orders_2_0.xml
-okx_sbe_trade_private_fills_1_1.xml
-旧版模拟交易环境 XML 模板（已于 2026 年 12 月 3 日替换）
-- 交易: okx_sbe_trade_2_0.xml
-- 私有数据（orders 和 fills）: okx_sbe_private_1_1.xml
-/ws/v5/trade-sbe 和 /ws/v5/private-sbe 两个 WebSocket 服务共享连接频率限制：每个 IP 每 5 分钟最多发起 500 次连接请求。
-登录方式与现有的 SBE 行情数据服务一致。客户端需在 WebSocket HTTP Upgrade 请求头中提供 API key 和签名以完成鉴权。
-JSON 控制消息使用 opcode 为 1 的文本帧，SBE 消息使用 opcode 为 2 的二进制帧。
-相比 JSON 服务，SBE 消息的字段有所精简。完整的消息结构及字段定义请参考 XML 模板。
-XML 模板更新
-以下更新已于 2026 年 12 月 3 日上线模拟交易环境并替换旧版协议，将于 2026 年 12 月 16 日上线生产环境。模拟交易环境请使用新版 XML 模板及对应的编码器和解码器。请在 12 月 16 日前完成生产环境接入适配，并在生产服务上线时切换至新版模板。
-交易：okx_sbe_trade_order_entry_standard_3_0.xml
-- Schema id 从 2 调整为 3，version 仍为 0，semanticVersion 调整为 3.0.0。
-- 价格和数量沿用现有的尾数/指数编码格式。
-- 批量下单、改单、撤单响应中的 inTime 和 outTime 从逐笔结果 results 分组移至响应根块，每个响应仅编码一次。时间单位仍为微秒。
-- 单笔及批量下单请求和响应中的 tag 从 int64 调整为 char16，即以 NUL 字节补齐的定长 16 字节 ASCII 字符数组。未设置或为空时编码为 16 个 NUL 字节（0x00）。
-订单频道：okx_sbe_trade_private_orders_2_0.xml
-- orders 频道使用独立的 XML 模板，Schema id="2"、version="0"、semanticVersion="2.0.0"。
-- 新增五个指数字段：fillPxExponent、fillSzExponent、fillFeeExponent、accFillSzExponent 和 avgPxExponent。每个尾数均有独立的指数，请使用对应的尾数/指数对解码各字段。
-- 委托和成交的价格、数量保持精确。avgPx、fillFee 和 fee 截取至最多 18 位有效数字。预计不会对交易产生实质影响，但对账时可能出现截取导致的轻微差异。
-- tag 从 int64 调整为与交易服务相同的定长 16 字节 char16 格式。
-成交频道：okx_sbe_trade_private_fills_1_1.xml
-- fills 频道通过独立 XML 文件提供，消息结构和编码保持不变；Schema 仍为 id="1"、version="1"、semanticVersion="1.1.0"。
-SBE 交易
-SBE 交易服务已在模拟交易环境支持以下操作：
-- 下单及批量下单
-- 改单及批量改单
-- 撤单及批量撤单
-批量操作最多支持 20 笔订单。SBE 交易支持 CASH 和 CROSS 交易模式。如需使用其他交易模式，请继续使用 JSON WebSocket 交易 API。
-SBE 私有数据
-SBE 私有数据服务已在模拟交易环境支持以下频道：
-- orders：创建订单或订单状态发生变化时推送更新。
-- fills：推送订单簿成交事件，仅面向 VIP4 及以上用户开放。
-两个频道首次订阅时均不推送快照。订阅请求及响应仍采用 JSON 格式，频道数据采用 SBE 编码。orders 频道支持按 instType 过滤，instIdCode 非必填；fills 频道的 instIdCode 也非必填。
 信号复制新增 API 接口
 最后更新：2026 年 5 月 14 日
 OKX 将为信号复制（订单分享）功能新增 API 支持。API 用户现在可以通过传入订单 ID，以编程方式生成通用分享短链。短链将订单参数（合约、方向、杠杆、价格、止盈止损等）存储在服务端。接收方打开链接后，OKX App 下单面板将自动填入对应参数。
@@ -87,6 +43,49 @@ POST /api/v5/copytrade/create-sgl-link body { "orderId": "3556007031710728192", 
 返回参数
 | 参数名 | 类型 | 描述
 | shortLink | String | 通用分享短链。接收方在 OKX App 中打开该链接后，下单面板将自动填入对应的订单参数。
+2026-12-16
+SBE 交易及私有数据
+最近更新：2026 年 12 月 16 日
+详细接入说明请参阅 SBE 接入说明。
+欧易已于 2026 年 11 月 13 日在模拟交易环境上线简单二进制编码（Simple Binary Encoding，SBE）交易服务，以及私有订单与成交数据服务。下方新版 XML 模板已于 2026 年 12 月 3 日上线模拟交易环境，相关服务已于 2026 年 12 月 16 日上线生产环境。
+现有 REST API 和 JSON WebSocket API 不受影响。
+新增 SBE 服务
+新版 XML 模板：已于 2026 年 12 月 3 日在模拟交易环境生效，已于 2026 年 12 月 16 日在生产环境生效。
+| 服务 | WebSocket 地址 | 新版 XML 模板
+| 交易 | 生产环境: wss://ws.okx.com/ws/v5/trade-sbe
+模拟交易环境: wss://wspap.okx.com/ws/v5/trade-sbe | okx_sbe_trade_order_entry_standard_3_0.xml
+| 私有数据 | 生产环境: wss://ws.okx.com/ws/v5/private-sbe
+模拟交易环境: wss://wspap.okx.com/ws/v5/private-sbe | okx_sbe_trade_private_orders_2_0.xml
+okx_sbe_trade_private_fills_1_1.xml
+/ws/v5/trade-sbe 和 /ws/v5/private-sbe 两个 WebSocket 服务共享连接频率限制：每个 IP 每 5 分钟最多发起 500 次连接请求。
+登录方式参见 SBE 登录鉴权。客户端需在 WebSocket HTTP Upgrade 请求头中提供 API key 和签名以完成鉴权。
+JSON 控制消息使用 opcode 为 1 的文本帧，SBE 消息使用 opcode 为 2 的二进制帧。
+相比 JSON 服务，SBE 消息的字段有所精简。完整的消息结构及字段定义请参考 XML 模板。
+XML 模板更新
+以下更新已于 2026 年 12 月 3 日上线模拟交易环境并替换旧版协议，已于 2026 年 12 月 16 日上线生产环境。生产环境和模拟交易环境均请使用新版 XML 模板及对应的编码器和解码器。
+交易：okx_sbe_trade_order_entry_standard_3_0.xml
+- Schema id 从 2 调整为 3，version 仍为 0，semanticVersion 调整为 3.0.0。
+- 价格和数量沿用现有的尾数/指数编码格式。
+- 批量下单、改单、撤单响应中的 inTime 和 outTime 从逐笔结果 results 分组移至响应根块，每个响应仅编码一次。时间单位仍为微秒。
+- 单笔及批量下单请求和响应中的 tag 从 int64 调整为 char16，即以 NUL 字节补齐的定长 16 字节 ASCII 字符数组。未设置或为空时编码为 16 个 NUL 字节（0x00）。
+订单频道：okx_sbe_trade_private_orders_2_0.xml
+- orders 频道使用独立的 XML 模板，Schema id="2"、version="0"、semanticVersion="2.0.0"。
+- 新增五个指数字段：fillPxExponent、fillSzExponent、fillFeeExponent、accFillSzExponent 和 avgPxExponent。每个尾数均有独立的指数，请使用对应的尾数/指数对解码各字段。
+- 委托和成交的价格、数量保持精确。avgPx、fillFee 和 fee 截取至最多 18 位有效数字。预计不会对交易产生实质影响，但对账时可能出现截取导致的轻微差异。
+- tag 从 int64 调整为与交易服务相同的定长 16 字节 char16 格式。
+成交频道：okx_sbe_trade_private_fills_1_1.xml
+- fills 频道通过独立 XML 文件提供，消息结构和编码保持不变；Schema 仍为 id="1"、version="1"、semanticVersion="1.1.0"。
+SBE 交易
+SBE 交易服务已在生产环境和模拟交易环境支持以下操作：
+- 下单及批量下单
+- 改单及批量改单
+- 撤单及批量撤单
+批量操作最多支持 20 笔订单。SBE 交易支持 CASH 和 CROSS 交易模式。如需使用其他交易模式，请继续使用 JSON WebSocket 交易 API。
+SBE 私有数据
+SBE 私有数据服务已在生产环境和模拟交易环境支持以下频道：
+- orders：创建订单或订单状态发生变化时推送更新。
+- fills：推送订单簿成交事件，仅面向 VIP4 及以上用户开放。
+两个频道首次订阅时均不推送快照。订阅请求及响应仍采用 JSON 格式，频道数据采用 SBE 编码。orders 频道支持按 instType 过滤，instIdCode 非必填；fills 频道的 instIdCode 也非必填。
 2026-12-07
 节点 API 更新（CPS）
 - 新增查询邀请关系接口，用于判断某个 UID 当前是否为您的直接被邀请人，返回 isInvitedByMe。
