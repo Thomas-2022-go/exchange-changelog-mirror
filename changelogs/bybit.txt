@@ -1,3 +1,7 @@
+2026-12-17​
+REST API​
+- Get Hourly Liquidity Performance [NEW]
+  - Add GET /v5/ins/liquidity/performance to query hourly liquidity metrics for an institutional assessment target.
 2026-12-15​
 REST API​
 - Get Instruments Info [UPDATE]
