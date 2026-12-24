@@ -1,3 +1,30 @@
+2026.12.23#
+[Add] UTA WebSocket V2 returns connId.
+After a successful connection, the welcome message of both public and private channels includes a new connId field, which is assigned by the connected KuCoin server and is unique within that server. Except for push messages, all subsequent ACK responses (including pong, subscribe/unsubscribe acknowledgments, and authentication responses) include the connId of the current connection.
+[Add] UTA REST V2 Set DCP
+Added endpoint: POST /api/ua/v2/account/set-dcp. Use it to set or unset DCP. timeout supports -1 (unset) or 10–86400 seconds, and tradeType accepts SPOT / MARGIN / FUTURES. If tradeType is omitted or empty, all trade types are covered.
+[Add] UTA REST V2 Get DCP
+Use it to query the current DCP (Disconnection Protect) settings; data returns null when DCP is not set.
+[Add] API now supports a request time window (recvWindow）.
+Requests arriving after the declared window will be rejected to prevent execution at unexpected times; requests without the parameter remain unaffected.
+[Modify] UTA REST V2 Get Ticker now returns two additional fields — buyLimit (maximum buy price) and sellLimit (minimum sell price) — enable real-time retrieval of the price limit range.
+KuCoin applies price limit rules to spot and margin trading, dynamically calculating the maximum buy price and minimum sell price for each pair based on the index price and recent premium, with separate formulas for the first 5 minutes after listing and for pairs without index data.
+Limit orders outside the range will be rejected; The portion of market orders beyond the range will be canceled and the order may be partially filled. Per-pair parameters are available on the trading rules page.
+Help Center: https://www.kucoin.com/support/48142946142454
+[Modify] UTA REST V2 Get Symbol
+Updated the response of GET /api/ua/v2/market/instrument. The existing expiryTime field now also returns the delisting time of SPOT symbols and perpetual contracts, in addition to the expiry time of contracts with an expiry date. The value is a Unix timestamp in milliseconds: returned as an integer (int64) for SPOT, and as a string for FUTURES (unchanged). Populated once known/announced; null otherwise. Request parameters and URI remain unchanged.
+[Modify] UTA REST V2 Get Open Order List
+Added the optional request parameter cursor and the response field nextCursor to support cursor-based pagination. When cursor is not provided, page-number pagination behaves as before.
+[Modify] UTA REST V2 Get Trade History
+The maximum value of pageSize is increased from 200 to 1000. The default value remains unchanged. When pageSize is out of range, the error message is now "Invalid pageSize." (previously "Items per page must be between 1 and 200.").
+[Add] UTA REST V2 Set Collateral Assets
+Added endpoint: POST /api/ua/v2/account/set-collateral-assets. Use it to configure collateral assets in the Unified Account. type accepts all or custom, ccyList applies only in custom mode, and collateralEnabled controls whether collateral is enabled. Only collateral-enabled assets can be used in margin calculations, and USDT is a mandatory collateral asset that is automatically enabled by the system.
+[Add] UTA REST V2 Get Collateral Assets
+Added endpoint: GET /api/ua/v2/account/collateral-assets. Use it to query the current collateral asset configuration. You can filter by ccy (up to 20 currencies, comma-separated) and collateralEnabled; The response returns type and ccyList, including the collateral-enabled status of each currency.
+[Add] UTA WebSocket Public Channel Insurance
+Updated the existing channel to include insurance fund pool ADL status information. The channel pushes Symbol-level and all-symbol ADL trigger and stop events, with pool ID, settlement currency, covered symbols, current ADL symbols, balance, lossAbs, and lossPct. Balance uses the latest daily UTC 00:00 snapshot; lossAbs and lossPct are updated hourly.
+[Add] UTA REST Get Insurance Fund Pool Information
+Queries insurance fund pool information, including pool ID, settlement currency, covered contracts, balance, and current ADL status. The response includes poolId, settleCcy, symbols, lossAbs, lossPct, balance, adlSymbols, and adlTriggerTs.
 2026.12.03#
 Update UTA WebSocket V2 Order Book - increment@10ms (500-level depth incremental updates)
 1.
