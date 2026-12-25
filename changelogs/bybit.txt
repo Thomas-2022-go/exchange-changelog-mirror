@@ -1,3 +1,16 @@
+2026-12-24​
+REST API​
+- Get Order History [UPDATE]
+  - Add a new response field isPLP
+- Get Open & Closed Orders [UPDATE]
+  - Add a new response field isPLP
+- Get Instruments Info [UPDATE]
+  - Add a new response field isPLP & speedBumpMs
+- Get Account Instruments Info [UPDATE]
+  - Add a new response field isPLP & speedBumpMs
+Websocket API​
+- Order [UPDATE]
+  - Add a new response field isPlp
 2026-12-18​
 REST API​
 - Create or Update Normal Loan Position [NEW]
