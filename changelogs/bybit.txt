@@ -1,3 +1,12 @@
+2026-12-29​
+- RPI feature, deprecated
+- PLP is instroduced for selected tradfi perps
+REST API​
+- Get Order History [UPDATE]
+  - Add response field optionTaxMarkupFee: option order tax markup fee amount as a decimal string. Returned only for category=option when a tax markup fee is recorded; a recorded zero amount is returned as "0".
+- Get Earning [UPDATE]
+  - Add response field details.taxMarkupEarning: amount collected for tax remittance (Options only).
+  - Clarify that details.earning already includes taxMarkupEarning. Do not add it again.
 2026-12-24​
 REST API​
 - Get Order History [UPDATE]
